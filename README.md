@@ -26,6 +26,12 @@ The check reads [replicate losses](data/simulation.json), recomputes means and m
 
 The [summary CSV](tables/slope_errors.csv) gives the mean, median, root mean squared error, Monte Carlo standard error and paired comparison with isotropic gamma for each method and setting. LP-Mix uses the six comparison methods and fits its weights to the four observed contamination settings.
 
+## Additional results
+
+- [Table 5](tables/prediction_stability.csv) · Prediction losses and slope drift on Miami Housing, Wine Quality and Auto MPG. Empty drift cells correspond to models or splits without a component-level perturbation estimate.
+- [Table S8](tables/heavy_tails.csv) · Clean-sample cross-validation summaries. The fold counts differ across methods.
+- [Table S10](data/dimensional_scaling.csv) · Individual slope errors, failure thresholds, iterations and solver status for 15 samples at each of three dimensions.
+
 ## Refit the simulation
 
 To fit one clean sample first, run `python src/simulate.py --smoke --jobs 1`. For all five settings, run
@@ -42,6 +48,6 @@ See the [sampling protocol](docs/design.md) and [calibration constants](src/cali
 
 ## Data and software
 
-[Benchmark sources](docs/data-sources.md) lists the public repositories for the applications. The application fits and the other supplementary analyses are outside the scope of these scripts. The paper’s Online Resource 2 provides additional materials. Third-party data retain their original terms.
+[Benchmark sources](docs/data-sources.md) lists the public repositories for the applications. The application fits and the other supplementary analyses are outside the scope of these scripts. Third-party data retain their original terms.
 
 The code is distributed under the [MIT license](LICENSE).
