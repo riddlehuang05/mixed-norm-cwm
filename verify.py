@@ -1,6 +1,7 @@
 """Check archived losses and table entries without fitting any models."""
 
-import hashlib, re, sys
+import re, sys, tempfile
+sys.dont_write_bytecode = True
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
@@ -43,7 +44,8 @@ for f, s, n in [
         raise ValueError((f, len(x), len(y), [(i, j) for i, j in zip(x, y) if i != j]))
     print(f, sum(map(len, x)), "numeric entries verified")
 from sensitivity import calculate
-import csv, json, math, subprocess
+import csv, json, math
+import breakdown
 
 with (root / "tables" / "sensitivity.csv").open() as fp:
     expected = list(csv.reader(fp))[1:]
@@ -53,8 +55,10 @@ for result, row in zip(calculate(), expected, strict=True):
         for x, y in zip(result, row, strict=True)
     )
 print("Sensitivity: 12 configurations verified")
-subprocess.run([sys.executable, str(root / "src" / "breakdown.py")], check=True)
-computed = json.loads((root / "output" / "breakdown.json").read_text())
+with tempfile.TemporaryDirectory() as directory:
+    destination = Path(directory) / "breakdown.json"
+    breakdown.main(destination)
+    computed = json.loads(destination.read_text())
 reference = json.loads((root / "data" / "breakdown.json").read_text())
 assert computed["summary"] == reference["summary"]
 for u, v in zip(computed["cells"], reference["cells"], strict=True):

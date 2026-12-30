@@ -83,7 +83,7 @@ def compute_s4_cell(
     }
 
 
-def main() -> None:
+def main(out_path: Path | None = None) -> None:
     root = Path(__file__).resolve().parents[1]
     p_list = [2, 3, 5, 10, 15, 25, 50, 100, 500, 1000]
     pi_list = [0.10, 0.20, 0.30, 0.40]
@@ -139,7 +139,8 @@ def main() -> None:
         },
         "cells": cells,
     }
-    out_path = root / "output" / "breakdown.json"
+    if out_path is None:
+        out_path = root / "output" / "breakdown.json"
     out_path.parent.mkdir(exist_ok=True)
     out_path.write_text(json.dumps(out, indent=2) + "\n")
     print(

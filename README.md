@@ -11,6 +11,7 @@ Use Python 3.12 in an isolated environment. From the repository root, run
 ~~~sh
 python -m pip install -r requirements.txt
 python verify.py
+python -B -m unittest discover -s tests
 ~~~
 
 The check reads [replicate losses](data/simulation.json), recomputes means and medians, and solves the linear program for LP-Mix. It checks 114 entries in Table 3 and 180 in Table S11. It also checks the sensitivity calculations and the breakdown grid. The reference runs used Python 3.12.10 on CPU.
@@ -20,11 +21,18 @@ The check reads [replicate losses](data/simulation.json), recomputes means and m
 | Result | Command | Reference |
 | --- | --- | --- |
 | Table 1, mixed and isotropic columns | python src/sensitivity.py | [Optimal exponents and sensitivity](tables/sensitivity.csv) |
+| Table 1, Joint-t column | python src/joint_t.py | [Degrees of freedom and sensitivity](tables/joint_t.csv) |
 | Table 3, nominal efficiency 0.85 | python src/simulation_tables.py | [Table 3](tables/table_3.tex) |
 | Table S4, binary designs with free slopes | python src/breakdown.py | [120 designs](data/breakdown.json) |
 | Table S11, both efficiency targets | python src/simulation_tables.py | [Table S11](tables/table_s11.tex) |
 
 The [summary CSV](tables/slope_errors.csv) gives the mean, median, root mean squared error, Monte Carlo standard error and paired comparison with isotropic gamma for each method and setting. LP-Mix uses the six comparison methods and fits its weights to the four observed contamination settings.
+
+In Table S11, all 500 slope errors enter each summary, including final iterates from fits that reached an iteration limit. In the convergence arrays, false denotes a fit without reported convergence. X-GMM+Huber has no joint convergence criterion. Its null entries are missing by design and should be excluded from failure counts.
+
+## Fitting conventions
+
+Both fitting interfaces report the maximized objective on the supplied data scale, elapsed seconds (runtime_sec) and iterations (n_iter). The diagonal solver also retains obj, the negative of objective, for compatibility. For a strict iteration cap in fit_mixed_norm_cwm, pass _respect_maxiter=True. Otherwise the optimizer allows at least 150 iterations, or 300 for full covariance with eight or more covariates.
 
 ## Additional results
 

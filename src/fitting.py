@@ -82,7 +82,7 @@ def fit_mn_direct(
             lam_kl=0.0,
         )
         if not np.isfinite(val) or not np.all(np.isfinite(grad)):
-            return 1e12, np.zeros_like(vec)
+            raise FloatingPointError("Nonfinite mixed-norm loss or gradient")
         return float(val), grad
 
     t0 = time.perf_counter()
@@ -112,7 +112,11 @@ def fit_mn_direct(
         "beta": beta,
         "log_sig": log_sig,
         "sigma": np.exp(log_sig),
+        # The legacy obj stores the minimized loss. The public score is maximized.
         "obj": float(res.fun),
+        "objective": -float(res.fun),
+        "runtime_sec": float(dt),
+        "n_iter": int(res.nit),
         "converged": bool(res.success),
         "nit": int(res.nit),
         "nfev": int(res.nfev),
